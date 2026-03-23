@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Portfolio</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            width: 60%;
+            margin: auto;
+            padding: 20px;
+            margin-top: 40px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+        }
+
+        h1 {
+            color: darkblue;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        p {
+            color: #555;
+        }
+
+        button {
+            background: darkblue;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: black;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Welcome to My Portfolio</h1>
+
+    <h2>About Me</h2>
+    <p>
+        I am a passionate web development student learning HTML, CSS, and JavaScript.
+        I enjoy building simple and responsive websites.
+    </p>
+
+    <h2>Projects</h2>
+    <ul>
+        <li>Simple Website</li>
+        <li>Calculator using JavaScript</li>
+        <li>To-Do List App</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>Email: yourname@gmail.com</p>
+    <p>Phone: 1234567890</p>
+    <p>Location: Pune, India</p>
+
+    <br>
+
+    <button>Download Resume</button>
+
+</div>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini CRM</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f4f6f9;
+  margin: 0;
+}
+
+header {
+  background: #2c3e50;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+
+.container {
+  padding: 20px;
+}
+
+.form-box {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+input, select, button {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+button {
+  background: #2c3e50;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #34495e;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  padding: 10px;
+  border: 1px solid #ddd;
+  text-align: center;
+}
+
+th {
+  background: #2c3e50;
+  color: white;
+}
+
+.status-new { color: blue; }
+.status-contacted { color: orange; }
+.status-converted { color: green; }
+
+.delete-btn {
+  background: red;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>Client Lead Management System (Mini CRM)</h2>
+</header>
+
+<div class="container">
+
+<div class="form-box">
+  <h3>Add New Lead</h3>
+  <input id="name" placeholder="Name">
+  <input id="email" placeholder="Email">
+  <input id="source" placeholder="Source">
+  
+  <select id="status">
+    <option>New</option>
+    <option>Contacted</option>
+    <option>Converted</option>
+  </select>
+
+  <button onclick="addLead()">Add Lead</button>
+</div>
+
+<h3>All Leads</h3>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Source</th>
+<th>Status</th>
+<th>Notes</th>
+<th>Delete</th>
+</tr>
+</thead>
+
+<tbody id="leadTable"></tbody>
+</table>
+
+</div>
+
+<script>
+let leads = JSON.parse(localStorage.getItem("leads")) || [];
+
+function addLead() {
+  let name = document.getElementById("name").value;
+  let email = document.getElementById("email").value;
+  let source = document.getElementById("source").value;
+  let status = document.getElementById("status").value;
+
+  if(name === "" || email === "") {
+    alert("Please fill required fields!");
+    return;
+  }
+
+  leads.push({ name, email, source, status, notes: "" });
+  localStorage.setItem("leads", JSON.stringify(leads));
+
+  clearForm();
+  displayLeads();
+}
+
+function displayLeads() {
+  let table = document.getElementById("leadTable");
+  table.innerHTML = "";
+
+  leads.forEach((lead, index) => {
+    table.innerHTML += `
+    <tr>
+      <td>${lead.name}</td>
+      <td>${lead.email}</td>
+      <td>${lead.source}</td>
+
+      <td>
+        <select onchange="updateStatus(${index}, this.value)">
+          <option ${lead.status=="New"?"selected":""}>New</option>
+          <option ${lead.status=="Contacted"?"selected":""}>Contacted</option>
+          <option ${lead.status=="Converted"?"selected":""}>Converted</option>
+        </select>
+      </td>
+
+      <td>
+        <input value="${lead.notes}" 
+        onchange="updateNotes(${index}, this.value)">
+      </td>
+
+      <td>
+        <button class="delete-btn" onclick="deleteLead(${index})">X</button>
+      </td>
+    </tr>
+    `;
+  });
+}
+
+function updateStatus(index, value) {
+  leads[index].status = value;
+  localStorage.setItem("leads", JSON.stringify(leads));
+}
+
+function updateNotes(index, value) {
+  leads[index].notes = value;
+  localStorage.setItem("leads", JSON.stringify(leads));
+}
+
+function deleteLead(index) {
+  leads.splice(index, 1);
+  localStorage.setItem("leads", JSON.stringify(leads));
+  displayLeads();
+}
+
+function clearForm() {
+  document.getElementById("name").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("source").value = "";
+}
+
+displayLeads();
+</script>
+
+</body>
+</html>
